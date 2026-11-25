@@ -15,5 +15,3 @@ Allow: /
 Disallow: /auth
 Disallow: /reset-password
 Disallow: /health
-
-Sitemap: https://pennypulse.app/sitemap.xml
