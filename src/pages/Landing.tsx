@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { DotField } from '@/components/landing/DotField';
+import { HalftoneField } from '@/components/landing/HalftoneField';
 import { Counter, Reveal, useScrollProgress } from '@/components/landing/motion';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { SplitText } from 'gsap/SplitText';
@@ -100,10 +101,11 @@ const Hero = ({ signedIn }: { signedIn: boolean }) => {
   }, { scope: root });
 
   return (
-  <section ref={root} className="relative flex min-h-[100svh] items-center overflow-hidden pt-14">
+  <section ref={root} className="relative flex min-h-[100svh] items-start overflow-hidden pt-14 sm:items-center">
     <div className="lp-grid pointer-events-none absolute inset-0" />
-    <DotField className="absolute inset-0 h-full w-full" />
-    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" />
+    <DotField className="lp-dotfield absolute inset-0 h-full w-full" />
+    <HalftoneField className="lp-halftone pointer-events-none absolute inset-x-0 bottom-0 h-[55%] lg:inset-y-0 lg:left-auto lg:right-0 lg:h-full lg:w-[52%]" />
+    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent" />
     <div className="lp-hero-content relative mx-auto w-full max-w-6xl px-5 py-16">
       <p className="lp-eyebrow">Market research for everyone</p>
       <h1 className="lp-h1 mt-5">
