@@ -1,5 +1,5 @@
 import { memo, useEffect, useMemo, useRef, useState } from 'react';
-import { useStockData } from '@/hooks/useStockData';
+import { useTickerQuotes } from '@/hooks/useTickerQuotes';
 import { useStockDetail } from '@/context/StockDetailContext';
 import { gsap, useGSAP, MOTION_OK, prefersReducedMotion } from '@/lib/motion';
 import { pickTickerItems, type TickerItem } from '@/lib/ticker';
@@ -65,9 +65,9 @@ const useSimulated = (items: TickerItem[]) => {
 
 // A scrolling tape of index funds and the largest companies, shown only while the market is open.
 export function MarketTicker() {
-  const { data } = useStockData('all', 'all');
+  const { data } = useTickerQuotes();
   const { open } = useStockDetail();
-  const base = useMemo(() => pickTickerItems(data?.stocks ?? []), [data]);
+  const base = useMemo(() => pickTickerItems(data ?? []), [data]);
   const items = useSimulated(base);
   const rootRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
