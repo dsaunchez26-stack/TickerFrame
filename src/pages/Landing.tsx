@@ -1,14 +1,19 @@
-import { useEffect, useState, type MouseEvent } from 'react';
+import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { DotField } from '@/components/landing/DotField';
 import { Counter, Reveal, useScrollProgress } from '@/components/landing/motion';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { SplitText } from 'gsap/SplitText';
+import { gsap, useGSAP, MOTION_OK } from '@/lib/motion';
 import { useAuth } from '@/hooks/useAuth';
 import { isDemoMode } from '@/demo/flag';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LogoLink } from '@/components/Logo';
 import { BULLISH_AT } from '@/lib/signalBreakdown';
 import './landing.css';
+
+gsap.registerPlugin(ScrollTrigger, SplitText);
 
 // The demo needs a full page load (it switches the data layer on at startup), so it is a plain link.
 const DEMO_HREF = '/?demo=1';
@@ -57,30 +62,68 @@ const Nav = ({ signedIn }: { signedIn: boolean }) => {
   );
 };
 
-const Hero = ({ signedIn }: { signedIn: boolean }) => (
-  <section className="relative flex min-h-[100svh] items-center overflow-hidden pt-14">
+const Hero = ({ signedIn }: { signedIn: boolean }) => {
+  const root = useRef<HTMLElement>(null);
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add({ ok: MOTION_OK, fine: '(hover: hover) and (pointer: fine)' }, (ctx) => {
+      const { fine } = ctx.conditions as { ok: boolean; fine: boolean };
+      // Intro: eyebrow, then each headline line rising out of its mask, then the supporting copy and buttons.
+      const tl = gsap.timeline({ defaults: { ease: 'expo.out' } });
+      tl.from('.lp-eyebrow', { opacity: 0, y: 12, duration: 0.9 }, 0.15)
+        .from('.lp-h1 .lp-line > span', { yPercent: 110, duration: 1.3, stagger: 0.14 }, 0.25)
+        .from('.lp-hero-in', { opacity: 0, y: 14, duration: 1, stagger: 0.14, ease: 'power3.out' }, 0.85);
+      // As the hero scrolls away its content drifts up and dims a little, which gives the dot field depth.
+      gsap.to('.lp-hero-content', {
+        yPercent: -10, opacity: 0.35, ease: 'none',
+        scrollTrigger: { trigger: root.current, start: 'top top', end: 'bottom top', scrub: true },
+      });
+      // The two main buttons lean toward the cursor.
+      const cleanups: Array<() => void> = [];
+      if (fine) {
+        gsap.utils.toArray<HTMLElement>('.lp-magnet').forEach((btn) => {
+          const xTo = gsap.quickTo(btn, 'x', { duration: 0.5, ease: 'power3' });
+          const yTo = gsap.quickTo(btn, 'y', { duration: 0.5, ease: 'power3' });
+          const move = (e: PointerEvent) => {
+            const r = btn.getBoundingClientRect();
+            xTo((e.clientX - (r.left + r.width / 2)) * 0.25);
+            yTo((e.clientY - (r.top + r.height / 2)) * 0.35);
+          };
+          const leave = () => { xTo(0); yTo(0); };
+          btn.addEventListener('pointermove', move);
+          btn.addEventListener('pointerleave', leave);
+          cleanups.push(() => { btn.removeEventListener('pointermove', move); btn.removeEventListener('pointerleave', leave); });
+        });
+      }
+      return () => cleanups.forEach((fn) => fn());
+    });
+  }, { scope: root });
+
+  return (
+  <section ref={root} className="relative flex min-h-[100svh] items-center overflow-hidden pt-14">
     <div className="lp-grid pointer-events-none absolute inset-0" />
     <DotField className="absolute inset-0 h-full w-full" />
     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-background to-transparent" />
-    <div className="relative mx-auto w-full max-w-6xl px-5 py-16">
-      <p className="lp-eyebrow lp-fade">Market research for everyone</p>
+    <div className="lp-hero-content relative mx-auto w-full max-w-6xl px-5 py-16">
+      <p className="lp-eyebrow">Market research for everyone</p>
       <h1 className="lp-h1 mt-5">
         <span className="lp-line"><span className="lp-accent">Simplified</span></span>
         <span className="lp-line"><span>trading.</span></span>
       </h1>
-      <p className="lp-fade mt-7 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg" style={{ animationDelay: '0.8s' }}>
+      <p className="lp-hero-in mt-7 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
         Live prices, readings in plain English and the evidence behind them, so anyone can understand the market before they trade it.
       </p>
-      <div className="lp-fade mt-8 flex flex-wrap items-center gap-3" style={{ animationDelay: '1s' }}>
-        <Link to={startHref(signedIn)} className="lp-btn inline-flex h-11 items-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground">{startLabel()} <ArrowRight className="h-4 w-4" /></Link>
-        {!signedIn && <a href={DEMO_HREF} className="lp-btn inline-flex h-11 items-center rounded-md border border-border bg-background/60 px-6 text-sm font-medium transition-colors hover:border-primary/50">Try the live demo</a>}
+      <div className="lp-hero-in mt-8 flex flex-wrap items-center gap-3">
+        <Link to={startHref(signedIn)} className="lp-btn lp-magnet inline-flex h-11 items-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground">{startLabel()} <ArrowRight className="h-4 w-4" /></Link>
+        {!signedIn && <a href={DEMO_HREF} className="lp-btn lp-magnet inline-flex h-11 items-center rounded-md border border-border bg-background/60 px-6 text-sm font-medium transition-colors hover:border-primary/50">Try the live demo</a>}
       </div>
-      <p className="lp-fade mt-6 text-[11px] text-faint" style={{ animationDelay: '1.2s' }}>
+      <p className="lp-hero-in mt-6 text-[11px] text-faint">
         Tickerframe is a research tool, not a broker. Research and education only; not investment advice.
       </p>
     </div>
   </section>
-);
+  );
+};
 
 const Marquee = () => (
   <div className="border-y border-border py-3.5" aria-hidden="true">
@@ -269,6 +312,24 @@ const Landing = () => {
   const { user } = useAuth();
   const signedIn = !!user;
 
+  const rootRef = useRef<HTMLDivElement>(null);
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      gsap.utils.toArray<HTMLElement>('.lp-split').forEach((h) => {
+        SplitText.create(h, {
+          type: 'lines', mask: 'lines', autoSplit: true,
+          onSplit: (self) => gsap.from(self.lines, {
+            yPercent: 105, duration: 1.1, ease: 'expo.out', stagger: 0.1,
+            scrollTrigger: { trigger: h, start: 'top 88%', once: true },
+          }),
+        });
+      });
+    });
+    // Web fonts change line breaks and heights, so measure the scroll positions again once they are in.
+    void document.fonts?.ready.then(() => ScrollTrigger.refresh());
+  }, { scope: rootRef });
+
   useEffect(() => {
     const prev = document.title;
     document.title = 'Tickerframe: Simplified trading research';
@@ -276,14 +337,14 @@ const Landing = () => {
   }, []);
 
   return (
-    <div className="lp min-h-screen">
+    <div ref={rootRef} className="lp min-h-screen">
       <Nav signedIn={signedIn} />
       <Hero signedIn={signedIn} />
       <Marquee />
 
       <section id="readings" className="mx-auto max-w-6xl scroll-mt-16 px-5 py-24 sm:py-32">
         <Reveal><p className="lp-eyebrow">One reading, three questions</p></Reveal>
-        <Reveal delay={60}><h2 className="mt-3 max-w-3xl text-3xl font-medium tracking-tight sm:text-5xl">Every reading comes down to three plain questions.</h2></Reveal>
+        <h2 className="lp-split mt-3 max-w-3xl text-3xl font-medium tracking-tight sm:text-5xl">Every reading comes down to three plain questions.</h2>
         <Reveal delay={120}><p className="mt-4 max-w-xl text-sm leading-relaxed text-muted-foreground">No black box. Set the answers yourself and watch the reading change. It is the same rule the site applies to every stock.</p></Reveal>
         <Reveal delay={160} className="mt-10"><Playground /></Reveal>
       </section>
@@ -292,14 +353,14 @@ const Landing = () => {
         <div className="lp-dotted pointer-events-none absolute inset-0 opacity-30 [mask-image:linear-gradient(to_bottom,black,transparent_60%)]" />
         <div className="relative mx-auto max-w-6xl px-5 py-24 sm:py-32">
           <Reveal><p className="lp-eyebrow">How it works</p></Reveal>
-          <Reveal delay={60}><h2 className="mt-3 max-w-3xl text-3xl font-medium tracking-tight sm:text-5xl">From a ticker to an answer in three steps.</h2></Reveal>
+          <h2 className="lp-split mt-3 max-w-3xl text-3xl font-medium tracking-tight sm:text-5xl">From a ticker to an answer in three steps.</h2>
           <HowItWorks />
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-24 sm:py-32">
         <Reveal><p className="lp-eyebrow">What you get</p></Reveal>
-        <Reveal delay={60}><h2 className="mt-3 max-w-3xl text-3xl font-medium tracking-tight sm:text-5xl">The tools of a trading desk, in everyday language.</h2></Reveal>
+        <h2 className="lp-split mt-3 max-w-3xl text-3xl font-medium tracking-tight sm:text-5xl">The tools of a trading desk, in everyday language.</h2>
         <div className="mt-12 grid gap-px overflow-hidden rounded-md border border-border bg-border sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((f, i) => (
             <Reveal key={f.t} delay={(i % 3) * 80} className="bg-card">
@@ -317,7 +378,7 @@ const Landing = () => {
         <div className="lp-grid pointer-events-none absolute inset-0 opacity-70" />
         <div className="relative mx-auto max-w-6xl px-5 py-24 sm:py-32">
           <Reveal><p className="lp-eyebrow">Honest by design</p></Reveal>
-          <Reveal delay={60}><h2 className="mt-3 max-w-4xl text-3xl font-medium tracking-tight sm:text-5xl">We test our own readings, and publish the result, even when it is not flattering.</h2></Reveal>
+          <h2 className="lp-split mt-3 max-w-4xl text-3xl font-medium tracking-tight sm:text-5xl">We test our own readings, and publish the result, even when it is not flattering.</h2>
           <Reveal delay={120}><p className="mt-5 max-w-2xl text-sm leading-relaxed text-muted-foreground">Most tools promise an edge. We ran our signals over five years of daily prices and report what we found, including that the technical readings did not reliably predict returns. They describe the market's recent behaviour in plain terms; they are not a forecast.</p></Reveal>
           <div className="mt-14 grid gap-10 sm:grid-cols-3">
             {[
@@ -344,7 +405,7 @@ const Landing = () => {
         <div className="absolute inset-0 bg-gradient-to-b from-background via-transparent to-background" />
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_45%_at_50%_50%,hsl(var(--background)/0.85),transparent)]" />
         <div className="relative mx-auto max-w-6xl px-5 py-28 text-center sm:py-40">
-          <Reveal><h2 className="mx-auto max-w-3xl text-4xl font-medium tracking-tight sm:text-6xl">Understand the market first. Then decide.</h2></Reveal>
+          <h2 className="lp-split mx-auto max-w-3xl text-4xl font-medium tracking-tight sm:text-6xl">Understand the market first. Then decide.</h2>
           <Reveal delay={100}><p className="mx-auto mt-5 max-w-md text-sm text-muted-foreground">{isDemoMode() ? 'The demo runs on saved real data. Anything you add stays in this browser tab.' : 'Create an account in a minute, or open the demo in one click. The demo runs on saved real data and needs no sign-up.'}</p></Reveal>
           <Reveal delay={180} className="mt-8 flex flex-wrap justify-center gap-3">
             <Link to={startHref(signedIn)} className="lp-btn inline-flex h-11 items-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground">{startLabel()} <ArrowRight className="h-4 w-4" /></Link>

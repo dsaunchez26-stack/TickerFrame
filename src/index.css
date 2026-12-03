@@ -289,3 +289,32 @@
   ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 0.01s; }
   .theme-fade, .theme-fade *, .theme-fade *::before, .theme-fade *::after { transition: none !important; }
 }
+
+/* ---------- market ticker ---------- */
+.mt-ticker { display: flex; height: 28px; overflow: hidden; border-top: 1px solid hsl(var(--border) / 0.6); font-size: 11px; }
+.mt-label {
+  display: flex; flex: none; align-items: center; gap: 0.5rem; padding: 0 0.75rem;
+  border-right: 1px solid hsl(var(--border) / 0.6);
+  font-size: 10px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: hsl(var(--signal-buy));
+}
+.mt-note { color: hsl(var(--muted-foreground)); letter-spacing: 0.04em; text-transform: none; white-space: nowrap; }
+.mt-live { position: relative; width: 6px; height: 6px; border-radius: 9999px; background: currentColor; }
+.mt-live::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: currentColor; animation: mt-pulse 2s ease-out infinite; }
+@keyframes mt-pulse { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(3.2); opacity: 0; } }
+.mt-viewport {
+  position: relative; min-width: 0; flex: 1; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, black 24px, black calc(100% - 24px), transparent);
+  mask-image: linear-gradient(90deg, transparent, black 24px, black calc(100% - 24px), transparent);
+}
+.mt-track { display: flex; width: max-content; height: 100%; will-change: transform; }
+.mt-list { display: flex; flex: none; }
+.mt-cell {
+  display: flex; align-items: center; gap: 0.5rem; height: 100%; padding: 0 0.9rem; white-space: nowrap; cursor: pointer;
+  border: 0; border-right: 1px solid hsl(var(--border) / 0.35); color: inherit; font-variant-numeric: tabular-nums;
+  background: hsl(var(--tick, var(--signal-buy)) / calc(var(--flash, 0) * 0.28));
+}
+.mt-cell:hover, .mt-cell:focus-visible { background: hsl(var(--muted) / 0.7); outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  .mt-live::after { animation: none; }
+  .mt-viewport { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+}

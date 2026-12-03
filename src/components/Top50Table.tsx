@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { ArrowDownRight, ArrowUpRight, Loader2 } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { supabase } from '@/integrations/supabase/client';
@@ -6,6 +6,7 @@ import { useStockData } from '@/hooks/useStockData';
 import { useStockDetail } from '@/context/StockDetailContext';
 import { SignalBadge } from '@/components/SignalBadge';
 import { SP500_TOP50 } from '@/lib/sp500Top50';
+import { useStaggerIn } from '@/hooks/useStaggerIn';
 
 // stock_fundamentals.market_cap is in millions of USD (Finnhub).
 const fmtCap = (millions: number | null) => {
@@ -16,6 +17,8 @@ const fmtCap = (millions: number | null) => {
 export const Top50Table = () => {
   const { data, isLoading } = useStockData();
   const { open } = useStockDetail();
+  const tableRef = useRef<HTMLDivElement>(null);
+  useStaggerIn(tableRef, 'tbody tr', !isLoading);
 
   const { data: caps } = useQuery({
     queryKey: ['top50-market-caps'],
@@ -51,7 +54,7 @@ export const Top50Table = () => {
   }
 
   return (
-    <div>
+    <div ref={tableRef}>
       <div className="flex flex-wrap items-center justify-between gap-2 pb-2">
         <div>
           <h3 className="text-sm font-semibold">50 largest U.S. companies (S&amp;P 500 members)</h3>

@@ -5,11 +5,14 @@ import { StockSearchBar } from '@/components/StockSearchBar';
 import { UserMenu } from '@/components/auth/UserMenu';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LogoLink } from '@/components/Logo';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { getMarketStatus, marketStatusLabel, type MarketStatus } from '@/lib/marketHours';
 import { OnboardingTour } from '@/components/OnboardingTour';
 import { MarketChat } from '@/components/MarketChat';
 import { DemoBanner } from '@/components/DemoBanner';
+import { MarketTicker } from '@/components/MarketTicker';
+import { shouldShowTicker } from '@/lib/ticker';
+import { gsap, useGSAP, MOTION_OK } from '@/lib/motion';
 
 export default function AppLayout() {
   const location = useLocation();
@@ -23,6 +26,19 @@ export default function AppLayout() {
     return () => clearInterval(id);
   }, []);
   const isLive = status === 'open';
+  // ?market=open previews the ticker outside market hours; it only works in development builds.
+  const forceTicker = import.meta.env.DEV && new URLSearchParams(location.search).get('market') === 'open';
+  const showTicker = shouldShowTicker(status, forceTicker);
+  // A short fade-up whenever the page changes.
+  const mainRef = useRef<HTMLElement>(null);
+  useGSAP(() => {
+    const el = mainRef.current;
+    if (!el) return;
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      gsap.fromTo(el, { opacity: 0, y: 8 }, { opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', clearProps: 'opacity,transform' });
+    });
+  }, { scope: mainRef, dependencies: [location.pathname] });
   const statusClass = isLive ? 'text-signal-buy' : status === 'closed' ? 'text-muted-foreground' : 'text-signal-hold';
   return (
     <StockDetailProvider>
@@ -51,8 +67,9 @@ export default function AppLayout() {
           <div className="hidden border-t border-border/60 px-3 md:block">
             <AppTopNav />
           </div>
+          {showTicker && <MarketTicker />}
         </header>
-        <main className="flex-1 overflow-x-hidden">
+        <main ref={mainRef} className="flex-1 overflow-x-hidden">
           <Outlet />
           <footer className="mt-10 border-t border-border py-5 px-4 text-center text-[11px] text-muted-foreground">
             <p className="mb-1">

@@ -1,82 +1,66 @@
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { gsap, useGSAP, MOTION_OK, prefersReducedMotion } from '@/lib/motion';
 
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+gsap.registerPlugin(ScrollTrigger);
 
-// Adds `is-in` to the element once it scrolls into view (one-way, so content
-// never flickers back out).
-export const useInView = <T extends HTMLElement>(threshold = 0.2) => {
-  const ref = useRef<T>(null);
-  const [seen, setSeen] = useState(false);
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (prefersReducedMotion() || typeof IntersectionObserver === 'undefined') { setSeen(true); return; }
-    const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting) { setSeen(true); io.disconnect(); }
-    }, { threshold, rootMargin: '0px 0px -8% 0px' });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [threshold]);
-  return [ref, seen] as const;
-};
-
+// Fades and lifts its children into place the first time they scroll into view.
 export const Reveal = ({ children, delay = 0, className = '', as: Tag = 'div' }: {
   children: ReactNode; delay?: number; className?: string; as?: 'div' | 'li' | 'section' | 'p' | 'h2';
 }) => {
-  const [ref, seen] = useInView<HTMLElement>();
-  return (
-    <Tag
-      ref={ref as never}
-      className={`lp-rv ${seen ? 'is-in' : ''} ${className}`}
-      style={{ '--d': `${delay}ms` } as CSSProperties}
-    >
-      {children}
-    </Tag>
-  );
+  const ref = useRef<HTMLElement>(null);
+  useGSAP(() => {
+    const el = ref.current;
+    if (!el) return;
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      gsap.from(el, {
+        opacity: 0, y: 26, duration: 0.9, delay: delay / 1000, ease: 'power3.out', clearProps: 'opacity,transform',
+        scrollTrigger: { trigger: el, start: 'top 90%', once: true },
+      });
+    });
+  }, { scope: ref });
+  return <Tag ref={ref as never} className={className}>{children}</Tag>;
 };
 
-// Counts up to `to` the first time it is visible.
-export const Counter = ({ to, prefix = '', suffix = '', duration = 1400 }: {
+// Counts up to `to` the first time it is visible. The finished number is in the page from the start,
+// so it is also what reduced-motion visitors see.
+export const Counter = ({ to, prefix = '', suffix = '', duration = 1.4 }: {
   to: number; prefix?: string; suffix?: string; duration?: number;
 }) => {
-  const [ref, seen] = useInView<HTMLSpanElement>(0.5);
-  const [val, setVal] = useState(prefersReducedMotion() ? to : 0);
-  useEffect(() => {
-    if (!seen || prefersReducedMotion()) { if (seen) setVal(to); return; }
-    let raf = 0;
-    const start = performance.now();
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / duration);
-      setVal(Math.round(to * (1 - Math.pow(1 - p, 3))));
-      if (p < 1) raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [seen, to, duration]);
-  return <span ref={ref} className="tabular-nums">{prefix}{val.toLocaleString()}{suffix}</span>;
+  const ref = useRef<HTMLSpanElement>(null);
+  useGSAP(() => {
+    const el = ref.current;
+    if (!el) return;
+    const fmt = (v: number) => `${prefix}${Math.round(v).toLocaleString()}${suffix}`;
+    el.textContent = fmt(to);
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      const n = { v: 0 };
+      el.textContent = fmt(0);
+      gsap.to(n, {
+        v: to, duration, ease: 'power3.out', onUpdate: () => { el.textContent = fmt(n.v); },
+        scrollTrigger: { trigger: el, start: 'top 85%', once: true },
+      });
+    });
+  }, { scope: ref, dependencies: [to, prefix, suffix, duration] });
+  return <span ref={ref} className="tabular-nums" />;
 };
 
 // 0..1 progress of an element through the viewport, for scroll-linked drawing.
 export const useScrollProgress = <T extends HTMLElement>() => {
   const ref = useRef<T>(null);
   const [p, setP] = useState(prefersReducedMotion() ? 1 : 0);
-  useEffect(() => {
-    if (prefersReducedMotion()) return;
-    let raf = 0;
-    const update = () => {
-      raf = 0;
-      const el = ref.current;
-      if (!el) return;
-      const r = el.getBoundingClientRect();
-      const vh = window.innerHeight;
-      setP(Math.max(0, Math.min(1, (vh * 0.7 - r.top) / (r.height + vh * 0.2))));
-    };
-    const onScroll = () => { if (!raf) raf = requestAnimationFrame(update); };
-    update();
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('resize', onScroll);
-    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); if (raf) cancelAnimationFrame(raf); };
-  }, []);
+  useGSAP(() => {
+    const el = ref.current;
+    if (!el) return;
+    const mm = gsap.matchMedia();
+    mm.add(MOTION_OK, () => {
+      ScrollTrigger.create({
+        trigger: el, start: 'top 70%', end: 'bottom 20%',
+        onUpdate: (self) => setP(Math.round(self.progress * 100) / 100),
+      });
+    });
+  }, { scope: ref });
   return [ref, p] as const;
 };

@@ -1,8 +1,9 @@
-import { useMemo } from 'react';
+import { useMemo, useRef } from 'react';
 import { ArrowDownRight, ArrowUpRight, Loader2 } from 'lucide-react';
 import { useStockData } from '@/hooks/useStockData';
 import { useStockDetail } from '@/context/StockDetailContext';
 import { SignalBadge } from '@/components/SignalBadge';
+import { useStaggerIn } from '@/hooks/useStaggerIn';
 
 const CLASS_ORDER = ['Index', 'Bonds', 'Gold & Silver', 'Crypto', 'Real Estate'];
 const CLASS_BLURB: Record<string, string> = {
@@ -16,6 +17,8 @@ const CLASS_BLURB: Record<string, string> = {
 export const EtfTable = () => {
   const { data, isLoading } = useStockData('core', 'funds');
   const { open } = useStockDetail();
+  const tableRef = useRef<HTMLDivElement>(null);
+  useStaggerIn(tableRef, 'tbody tr', !isLoading);
 
   const groups = useMemo(() => {
     const byClass = new Map<string, NonNullable<typeof data>['stocks']>();
@@ -36,7 +39,7 @@ export const EtfTable = () => {
   }
 
   return (
-    <div className="space-y-4">
+    <div ref={tableRef} className="space-y-4">
       {groups.map(([assetClass, rows]) => (
         <div key={assetClass}>
           <div className="pb-2">

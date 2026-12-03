@@ -50,6 +50,9 @@ export default defineConfig(({ mode }) => ({
           if (id.includes("recharts")) return "vendor-charts";
           if (id.includes("@supabase")) return "vendor-supabase";
           if (id.includes("@radix-ui")) return "vendor-radix";
+          // GSAP core (used app-wide) stays small; its scroll plugins only load with the landing page.
+          if (id.includes("gsap/ScrollTrigger") || id.includes("gsap/SplitText")) return "vendor-gsap-plugins";
+          if (id.includes("gsap")) return "vendor-gsap";
           return "vendor";
         },
       },
