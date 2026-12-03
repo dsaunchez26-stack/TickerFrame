@@ -54,7 +54,7 @@ export const AssetClassPanel = () => {
                     <p className="truncate text-[10px] text-muted-foreground">{s.name}</p>
                   </div>
                   <div className="shrink-0 text-right">
-                    <p className="text-xs font-medium tabular-nums text-foreground">${s.price.toFixed(2)}</p>
+                    <p className="price text-[13px]">${s.price.toFixed(2)}</p>
                     <p className={`flex items-center justify-end gap-0.5 text-[11px] tabular-nums ${s.change >= 0 ? 'text-signal-buy' : 'text-signal-sell'}`}>
                       {s.change >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
                       {s.changePercent > 0 ? '+' : ''}{s.changePercent.toFixed(2)}%

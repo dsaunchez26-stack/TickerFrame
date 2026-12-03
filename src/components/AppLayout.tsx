@@ -11,6 +11,7 @@ import { OnboardingTour } from '@/components/OnboardingTour';
 import { MarketChat } from '@/components/MarketChat';
 import { DemoBanner } from '@/components/DemoBanner';
 import { MarketTicker } from '@/components/MarketTicker';
+import { HalftoneWash } from '@/components/HalftoneWash';
 import { shouldShowTicker } from '@/lib/ticker';
 import { gsap, useGSAP, MOTION_OK } from '@/lib/motion';
 
@@ -45,6 +46,7 @@ export default function AppLayout() {
       <OnboardingTour />
       {!onChatPage && <MarketChat />}
       <div className="app-shell flex w-full flex-col">
+        <HalftoneWash className="app-wash h-[72vh] w-full" />
         <DemoBanner />
         <header className="border-b border-border bg-background/80">
           <div className="flex h-12 items-center justify-between px-3">

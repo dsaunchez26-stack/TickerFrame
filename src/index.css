@@ -164,25 +164,23 @@
 }
 
 @layer components {
-  /* Very faint grid; fades out down the page and never sits above content. */
+  /* Page background: the home page's halftone dots (see HalftoneWash) over a little grain; no grid. */
   .app-shell {
     position: relative;
     isolation: isolate;
     min-height: 100vh;
   }
-  .app-shell::before {
+  .app-wash {
     position: fixed;
     z-index: -1;
-    inset: 0;
-    background-image:
-      linear-gradient(var(--grid-a) 1px, transparent 1px),
-      linear-gradient(90deg, var(--grid-b) 1px, transparent 1px);
-    background-size: 40px 40px;
-    content: '';
+    inset: 0 0 auto 0;
+    height: 72vh;
     pointer-events: none;
-    mask-image: linear-gradient(to bottom, black, transparent 72%);
-    -webkit-mask-image: linear-gradient(to bottom, black, transparent 72%);
+    opacity: 0.55;
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 92%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 92%);
   }
+  :root.light .app-wash { opacity: 0.42; }
   /* Extremely low-opacity grain (about 2.5%), behind everything. */
   .app-shell::after {
     position: fixed;
@@ -318,3 +316,9 @@
   .mt-live::after { animation: none; }
   .mt-viewport { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
 }
+
+/* Prices and moves in data tables: bold, full-strength, and a tinted pill for the day's change. */
+.price { font-weight: 700; color: hsl(var(--foreground)); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.chg { display: inline-flex; align-items: center; gap: 2px; border-radius: 4px; padding: 1px 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.chg-up { color: hsl(var(--signal-buy)); background: hsl(var(--signal-buy) / 0.12); }
+.chg-down { color: hsl(var(--signal-sell)); background: hsl(var(--signal-sell) / 0.12); }

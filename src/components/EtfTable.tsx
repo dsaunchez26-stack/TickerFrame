@@ -64,9 +64,9 @@ export const EtfTable = () => {
                       <span className="font-semibold text-foreground">{s.symbol}</span>
                       <span className="ml-2 text-muted-foreground">{s.name}</span>
                     </td>
-                    <td className="text-right font-medium tabular-nums">${s.price.toFixed(2)}</td>
+                    <td className="price text-right text-[13px]">${s.price.toFixed(2)}</td>
                     <td className="text-right tabular-nums">
-                      <span className={`inline-flex items-center gap-0.5 ${s.change >= 0 ? 'text-signal-buy' : 'text-signal-sell'}`}>
+                      <span className={`chg ${s.change >= 0 ? 'chg-up' : 'chg-down'}`}>
                         {s.change >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
                         {s.changePercent > 0 ? '+' : ''}{s.changePercent.toFixed(2)}%
                       </span>

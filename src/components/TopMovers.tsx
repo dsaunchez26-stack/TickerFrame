@@ -90,7 +90,7 @@ export const TopMovers = () => {
               )}
 
               <div className="mb-2 grid cursor-pointer grid-cols-3 gap-2 text-[11px]" onClick={() => open(m.symbol)}>
-                <div><span className="block text-muted-foreground">Price</span><p className="font-medium tabular-nums text-foreground">${m.price.toFixed(2)}</p></div>
+                <div><span className="block text-muted-foreground">Price</span><p className="price text-base">${m.price.toFixed(2)}</p></div>
                 <div><span className="block text-muted-foreground">RSI (14)</span><p className="font-medium tabular-nums text-foreground">{m.rsi != null ? m.rsi.toFixed(0) : '-'}</p></div>
                 <div><span className="block text-muted-foreground">Reading</span><div className="mt-0.5"><SignalBadge signal={m.signal} score={m.signalScore} /></div></div>
               </div>

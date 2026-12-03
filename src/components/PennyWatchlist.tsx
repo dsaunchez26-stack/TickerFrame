@@ -38,7 +38,7 @@ export const PennyWatchlist = () => {
                 <p className="truncate text-[10px] text-muted-foreground">{s.name}</p>
               </div>
               <div className="text-right">
-                <p className="text-xs font-semibold text-foreground">${s.price.toFixed(2)}</p>
+                <p className="price text-sm">${s.price.toFixed(2)}</p>
                 <p className={`flex items-center justify-end gap-0.5 text-[10px] font-medium ${s.change >= 0 ? 'text-signal-buy' : 'text-signal-sell'}`}>
                   {s.change >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
                   {s.changePercent > 0 ? '+' : ''}{s.changePercent.toFixed(2)}%

@@ -111,7 +111,7 @@ export const ScannerTable = ({ rows, trackedIds, onTrack }: Props) => {
                     <td className="py-2 pr-3">${r.stockPrice.toFixed(2)}</td>
                     <td className="py-2 pr-3">{r.cp}{r.strike}</td>
                     <td className="py-2 pr-3">{r.expiration}</td>
-                    <td className="py-2 pr-3">${r.price.toFixed(2)}</td>
+                    <td className="py-2 pr-3 price">${r.price.toFixed(2)}</td>
                     <td className="py-2 pr-3">${r.bid.toFixed(2)}</td>
                     <td className="py-2 pr-3">${r.ask.toFixed(2)}</td>
                     <td className="py-2 pr-3">{r.delta.toFixed(2)}</td>

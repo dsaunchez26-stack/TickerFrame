@@ -248,7 +248,7 @@ const SectorRotation = () => {
                               <div className="font-semibold">{r.symbol}</div>
                               {r.name && <div className="text-[10px] font-normal text-muted-foreground">{r.name}</div>}
                             </td>
-                            <td className="py-2 pr-3">${r.price.toFixed(2)}</td>
+                            <td className="py-2 pr-3 price">${r.price.toFixed(2)}</td>
                             <td className={`py-2 pr-3 ${momentum !== null ? momentumColor(momentum) : 'text-muted-foreground'}`}>
                               {momentum !== null ? fmtPct(momentum) : '-'}
                             </td>

@@ -101,7 +101,7 @@ const Row = ({ r, tracked, onTrack }: { r: OptionRow; tracked: boolean; onTrack:
     </td>
     <td className="py-2 pr-3">${r.strike}</td>
     <td className="py-2 pr-3">${r.stockPrice.toFixed(2)}</td>
-    <td className="py-2 pr-3">${r.price.toFixed(2)}</td>
+    <td className="py-2 pr-3 price">${r.price.toFixed(2)}</td>
     <td className="py-2 pr-3 text-muted-foreground">${r.bid.toFixed(2)} / ${r.ask.toFixed(2)}</td>
     <td className="py-2 pr-3">
       <span className="text-signal-buy">{annualizedYield(r).toFixed(1)}%/yr</span>

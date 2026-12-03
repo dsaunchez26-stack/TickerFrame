@@ -52,7 +52,7 @@ export const PredictionTracker = () => {
                   <tr key={r.symbol} className="border-b last:border-0">
                     <td className="py-2 pr-3 font-semibold">{r.symbol}</td>
                     <td className="py-2 pr-3 uppercase">{signalLabel(r.signal)}</td>
-                    <td className="py-2 pr-3">${r.price.toFixed(2)}</td>
+                    <td className="py-2 pr-3 price">${r.price.toFixed(2)}</td>
                     <td className={`py-2 pr-3 ${r.change >= 0 ? 'text-signal-buy' : 'text-signal-sell'}`}>{r.changePercent > 0 ? '+' : ''}{r.changePercent.toFixed(2)}%</td>
                     <td className="py-2 pr-3">{r.hit === null ? '-' : r.hit ? '✅ Moving that way' : '⚠️ Moving the other way'}</td>
                   </tr>

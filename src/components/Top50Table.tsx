@@ -87,10 +87,10 @@ export const Top50Table = () => {
                   <span className="font-semibold text-foreground">{r.symbol}</span>
                   <span className="ml-2 text-muted-foreground">{r.stock?.name ?? ''}</span>
                 </td>
-                <td className="text-right font-medium tabular-nums">{r.stock ? `$${r.stock.price.toFixed(2)}` : '-'}</td>
+                <td className="price text-right text-[13px]">{r.stock ? `$${r.stock.price.toFixed(2)}` : '-'}</td>
                 <td className="text-right tabular-nums">
                   {r.stock ? (
-                    <span className={`inline-flex items-center gap-0.5 ${r.stock.change >= 0 ? 'text-signal-buy' : 'text-signal-sell'}`}>
+                    <span className={`chg ${r.stock.change >= 0 ? 'chg-up' : 'chg-down'}`}>
                       {r.stock.change >= 0 ? <ArrowUpRight className="h-3 w-3" /> : <ArrowDownRight className="h-3 w-3" />}
                       {r.stock.changePercent > 0 ? '+' : ''}{r.stock.changePercent.toFixed(2)}%
                     </span>

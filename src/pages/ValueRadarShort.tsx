@@ -121,7 +121,7 @@ const ValueRadarShort = () => {
                           <button onClick={() => openStockDetail(r.symbol)} className="block font-semibold hover:text-primary hover:underline">{r.symbol}</button>
                           {r.name && <div className="text-[10px] text-muted-foreground">{r.name}</div>}
                         </td>
-                        <td className="py-2 pr-3">${t.price.toFixed(2)}</td>
+                        <td className="py-2 pr-3 price">${t.price.toFixed(2)}</td>
                         <td className="py-2 pr-3">{fmtRatio(r.debt_to_equity)}</td>
                         <td className="py-2 pr-3">{fmtPct(r.net_margin)}</td>
                         <td className={`py-2 pr-3 font-semibold ${weaknessColor(r.balance_sheet_score)}`}>{r.balance_sheet_score}</td>

@@ -172,7 +172,7 @@ const DividendIncome = () => {
                           <div className="font-semibold">{r.symbol}</div>
                           {r.name && <div className="text-[10px] font-normal text-muted-foreground">{r.name}</div>}
                         </td>
-                        <td className="py-2 pr-3">${r.price.toFixed(2)}</td>
+                        <td className="py-2 pr-3 price">${r.price.toFixed(2)}</td>
                         <td className="py-2 pr-3 text-muted-foreground">{fmtMarketCap(r.market_cap)}</td>
                         <td className="py-2 pr-3 font-semibold text-signal-buy">{r.dividend_yield!.toFixed(2)}%</td>
                         <td className="py-2 pr-3">{r.payout_ratio !== null ? `${r.payout_ratio.toFixed(0)}%` : 'not reported'}</td>

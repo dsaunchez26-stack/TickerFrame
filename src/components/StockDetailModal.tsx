@@ -215,7 +215,7 @@ export const StockDetailModal = ({ symbol, onClose }: Props) => {
         {stock && (
           <div className="space-y-4">
             <div className="flex items-baseline gap-3">
-              <span className="text-2xl font-semibold">${stock.price.toFixed(2)}</span>
+              <span className="price text-3xl">${stock.price.toFixed(2)}</span>
               <span className={stock.change >= 0 ? 'text-signal-buy' : 'text-signal-sell'}>
                 {stock.change >= 0 ? '+' : ''}{stock.change.toFixed(2)} ({stock.changePercent.toFixed(2)}%)
               </span>
@@ -298,7 +298,7 @@ export const StockDetailModal = ({ symbol, onClose }: Props) => {
         {!stock && !loadingQuote && liveQuote && (
           <div className="space-y-2">
             <div className="flex items-baseline gap-3">
-              <span className="text-2xl font-semibold">${liveQuote.price.toFixed(2)}</span>
+              <span className="price text-3xl">${liveQuote.price.toFixed(2)}</span>
               <span className={liveQuote.changePercent >= 0 ? 'text-signal-buy' : 'text-signal-sell'}>
                 {liveQuote.changePercent >= 0 ? '+' : ''}{liveQuote.changePercent.toFixed(2)}%
               </span>
