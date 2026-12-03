@@ -24,6 +24,15 @@ export function pickTickerItems(
   return out;
 }
 
-// The tape only runs during the regular session (9:30 to 4:00 ET, 1:00 on early-close days);
-// pre-market, after-hours, weekends and holidays show nothing. `forced` is a development preview switch.
-export const shouldShowTicker = (status: MarketStatus, forced = false) => forced || status === 'open';
+// The strip's label follows the market session. Only the regular session gets the pulsing "live" dot.
+export const tickerLabel = (status: MarketStatus): { long: string; short: string; live: boolean } => {
+  switch (status) {
+    case 'open': return { long: 'Market open', short: 'Open', live: true };
+    case 'pre': return { long: 'Pre-market', short: 'Pre', live: false };
+    case 'post': return { long: 'After hours', short: 'After', live: false };
+    default: return { long: 'Market closed', short: 'Closed', live: false };
+  }
+};
+
+// How fast the tape drifts, in pixels per second. Slow enough to read a price as it passes, not to chase it.
+export const TICKER_SPEED = 24;

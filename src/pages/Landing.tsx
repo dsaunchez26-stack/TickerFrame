@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { DotField } from '@/components/landing/DotField';
 import { HalftoneField } from '@/components/landing/HalftoneField';
@@ -11,6 +11,8 @@ import { useAuth } from '@/hooks/useAuth';
 import { isDemoMode } from '@/demo/flag';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { LogoLink } from '@/components/Logo';
+import { MarketTicker } from '@/components/MarketTicker';
+import { getMarketStatus, type MarketStatus } from '@/lib/marketHours';
 import { BULLISH_AT } from '@/lib/signalBreakdown';
 import './landing.css';
 
@@ -37,6 +39,12 @@ const spotlight = (e: MouseEvent<HTMLElement>) => {
 
 const Nav = ({ signedIn }: { signedIn: boolean }) => {
   const [stuck, setStuck] = useState(false);
+  const navigate = useNavigate();
+  const [status, setStatus] = useState<MarketStatus>(() => getMarketStatus());
+  useEffect(() => {
+    const id = setInterval(() => setStatus(getMarketStatus()), 60_000);
+    return () => clearInterval(id);
+  }, []);
   useEffect(() => {
     const on = () => setStuck(window.scrollY > 24);
     on();
@@ -59,6 +67,7 @@ const Nav = ({ signedIn }: { signedIn: boolean }) => {
           <Link to={startHref(signedIn)} className="lp-btn inline-flex h-8 items-center rounded-md bg-primary px-3 text-xs font-medium text-primary-foreground">{startLabel()}</Link>
         </div>
       </div>
+      <MarketTicker status={status} onOpen={() => navigate(startHref(signedIn))} className="bg-background/90" />
     </header>
   );
 };
@@ -101,7 +110,7 @@ const Hero = ({ signedIn }: { signedIn: boolean }) => {
   }, { scope: root });
 
   return (
-  <section ref={root} className="relative flex min-h-[100svh] items-start overflow-hidden pt-14 sm:items-center">
+  <section ref={root} className="relative flex min-h-[100svh] items-start overflow-hidden pt-[5.25rem] sm:items-center">
     <div className="lp-grid pointer-events-none absolute inset-0" />
     <HalftoneField className="lp-halftone pointer-events-none absolute inset-x-0 bottom-0 h-[42%] w-full lg:inset-0 lg:h-full" />
     <div className="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-background to-transparent" />

@@ -12,7 +12,6 @@ import { MarketChat } from '@/components/MarketChat';
 import { DemoBanner } from '@/components/DemoBanner';
 import { MarketTicker } from '@/components/MarketTicker';
 import { HalftoneWash } from '@/components/HalftoneWash';
-import { shouldShowTicker } from '@/lib/ticker';
 import { gsap, useGSAP, MOTION_OK } from '@/lib/motion';
 
 export default function AppLayout() {
@@ -27,9 +26,6 @@ export default function AppLayout() {
     return () => clearInterval(id);
   }, []);
   const isLive = status === 'open';
-  // ?market=open previews the ticker outside market hours; it only works in development builds.
-  const forceTicker = import.meta.env.DEV && new URLSearchParams(location.search).get('market') === 'open';
-  const showTicker = shouldShowTicker(status, forceTicker);
   // A short fade-up whenever the page changes.
   const mainRef = useRef<HTMLElement>(null);
   useGSAP(() => {
@@ -69,7 +65,7 @@ export default function AppLayout() {
           <div className="hidden border-t border-border/60 px-3 md:block">
             <AppTopNav />
           </div>
-          {showTicker && <MarketTicker />}
+          <MarketTicker status={status} />
         </header>
         <main ref={mainRef} className="flex-1 overflow-x-hidden">
           <Outlet />

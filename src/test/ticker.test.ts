@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { pickTickerItems, shouldShowTicker } from '@/lib/ticker';
+import { pickTickerItems, tickerLabel } from '@/lib/ticker';
 import { SP500_TOP50 } from '@/lib/sp500Top50';
 
 const s = (symbol: string, price: number, changePercent = 0) => ({ symbol, price, changePercent });
@@ -21,12 +21,14 @@ describe('pickTickerItems', () => {
   });
 });
 
-describe('shouldShowTicker', () => {
-  it('shows only while the regular session is open', () => {
-    expect(shouldShowTicker('open')).toBe(true);
-    for (const st of ['pre', 'post', 'closed'] as const) expect(shouldShowTicker(st)).toBe(false);
+describe('tickerLabel', () => {
+  it('only pulses during the regular session', () => {
+    expect(tickerLabel('open')).toEqual({ long: 'Market open', short: 'Open', live: true });
+    for (const st of ['pre', 'post', 'closed'] as const) expect(tickerLabel(st).live).toBe(false);
   });
-  it('can be forced on for a preview', () => {
-    expect(shouldShowTicker('closed', true)).toBe(true);
+  it('names each session', () => {
+    expect(tickerLabel('pre').long).toBe('Pre-market');
+    expect(tickerLabel('post').long).toBe('After hours');
+    expect(tickerLabel('closed').long).toBe('Market closed');
   });
 });
