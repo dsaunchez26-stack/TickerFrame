@@ -12,8 +12,8 @@ interface Props {
 }
 
 const PALETTE = {
-  dark: { base: [150, 158, 153], accent: [140, 225, 175], alpha: 0.92 },
-  light: { base: [24, 32, 28], accent: [34, 140, 86], alpha: 0.9 },
+  dark: { base: [150, 158, 153], alpha: 0.92 },
+  light: { base: [24, 32, 28], alpha: 0.9 },
 };
 
 // A photo drawn as a halftone: every dot's size follows the brightness (dark theme) or the darkness
@@ -87,16 +87,12 @@ export const HalftoneField = ({ className, spacing = 9 }: Props) => {
       sample();
     };
 
-    const draw = (time = 0) => {
+    const draw = () => {
       ctx.clearRect(0, 0, w, h);
       if (!loaded) return;
       const pal = light ? PALETTE.light : PALETTE.dark;
       const maxR = gap * 0.62;
       const basePath = new Path2D();
-      const glowPath = new Path2D();
-      // Every few seconds a narrow band of light sweeps diagonally across the picture, swelling and tinting the dots it passes.
-      const cycle = (time / 1000) % 9;
-      const front = reduce || cycle > 4 ? -9 : -0.25 + (cycle / 4) * 1.7;
       for (let j = 0; j < rows; j++) {
         // The picture builds from the bottom row upward.
         const rise = Math.min(1, Math.max(0, state.build * 1.9 - (1 - j / rows) * 0.9));
@@ -127,9 +123,7 @@ export const HalftoneField = ({ className, spacing = 9 }: Props) => {
           // big dots, so very bright cells fade out instead of growing.
           if (!light && l > 0.8) tone *= Math.max(0, (0.9 - l) / 0.1);
           const lift = Math.min(1, Math.hypot(ox[k], oy[k]) / 12);
-          const u = bx / Math.max(w, 1) + (1 - by / Math.max(h, 1)) * 0.35;
-          const glow = Math.exp(-((u - front) * (u - front)) / (2 * 0.045 * 0.045));
-          let r = tone * maxR * rise + lift * 1.1 * tone + glow * 2.4 * (0.25 + tone) * rise;
+          let r = tone * maxR * rise + lift * 1.1 * tone;
           if (state.scatter > 0) r *= 1 - state.scatter * 0.85;
           if (r < 0.3) continue;
           let x = bx + ox[k], y = by + oy[k];
@@ -138,21 +132,18 @@ export const HalftoneField = ({ className, spacing = 9 }: Props) => {
             y -= state.scatter * (50 + rnd[k] * 260);
             x += (rnd[(k * 7) % rnd.length] - 0.5) * state.scatter * 70;
           }
-          const path = glow > 0.3 ? glowPath : basePath;
-          path.moveTo(x + r, y);
-          path.arc(x, y, r, 0, Math.PI * 2);
+          basePath.moveTo(x + r, y);
+          basePath.arc(x, y, r, 0, Math.PI * 2);
         }
       }
       ctx.globalAlpha = pal.alpha;
       ctx.fillStyle = `rgb(${pal.base[0]},${pal.base[1]},${pal.base[2]})`;
       ctx.fill(basePath);
-      ctx.fillStyle = `rgb(${pal.accent[0]},${pal.accent[1]},${pal.accent[2]})`;
-      ctx.fill(glowPath);
       ctx.globalAlpha = 1;
     };
 
-    const loop = (time: number) => {
-      if (visible && !disposed) draw(time);
+    const loop = () => {
+      if (visible && !disposed) draw();
       raf = requestAnimationFrame(loop);
     };
 

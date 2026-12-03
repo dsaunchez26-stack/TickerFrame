@@ -111,14 +111,14 @@ const Hero = ({ signedIn }: { signedIn: boolean }) => {
         <span className="lp-line"><span className="lp-accent">Simplified</span></span>
         <span className="lp-line"><span>trading.</span></span>
       </h1>
-      <p className="lp-hero-in mt-7 max-w-xl text-base leading-relaxed text-muted-foreground sm:text-lg">
+      <p className="lp-hero-in lp-legible mt-7 max-w-xl text-base font-medium leading-relaxed text-foreground sm:text-lg">
         Live prices, readings in plain English and the evidence behind them, so anyone can understand the market before they trade it.
       </p>
       <div className="lp-hero-in mt-8 flex flex-wrap items-center gap-3">
         <Link to={startHref(signedIn)} className="lp-btn lp-magnet inline-flex h-11 items-center gap-2 rounded-md bg-primary px-6 text-sm font-medium text-primary-foreground">{startLabel()} <ArrowRight className="h-4 w-4" /></Link>
         {!signedIn && <a href={DEMO_HREF} className="lp-btn lp-magnet inline-flex h-11 items-center rounded-md border border-border bg-background/60 px-6 text-sm font-medium transition-colors hover:border-primary/50">Try the live demo</a>}
       </div>
-      <p className="lp-hero-in mt-6 text-[11px] text-faint">
+      <p className="lp-hero-in lp-legible mt-6 text-xs text-muted-foreground">
         Tickerframe is a research tool, not a broker. Research and education only; not investment advice.
       </p>
     </div>

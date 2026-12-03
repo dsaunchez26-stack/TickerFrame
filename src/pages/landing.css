@@ -101,3 +101,6 @@
     mask-composite: intersect;
   }
 }
+
+/* Hero copy that sits over the photo: a soft halo in the page colour keeps it crisp. */
+.lp-legible { text-shadow: 0 0 10px hsl(var(--background)), 0 0 22px hsl(var(--background)), 0 0 34px hsl(var(--background)); }
