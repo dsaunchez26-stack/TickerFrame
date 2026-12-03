@@ -88,21 +88,16 @@
 }
 
 /* ---------- hero halftone photo ---------- */
-/* Phones and tablets: a band under the text. Wide screens: the photo fills the right-hand panel, thinning out toward the text. */
+/* The whole photo runs across the hero. It fades in from the top, and is held back behind the headline on the left so the text stays crisp. */
 .lp-halftone {
   -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
   mask-image: linear-gradient(to bottom, transparent 0%, #000 45%);
 }
 @media (min-width: 1024px) {
   .lp-halftone {
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 12%), linear-gradient(90deg, transparent 0%, #000 38%);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 6%, #000 42%), linear-gradient(90deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.14) 38%, #000 68%);
     -webkit-mask-composite: source-in;
-    mask-image: linear-gradient(to bottom, transparent 0%, #000 12%), linear-gradient(90deg, transparent 0%, #000 38%);
+    mask-image: linear-gradient(to bottom, transparent 6%, #000 42%), linear-gradient(90deg, rgba(0,0,0,0.1) 0%, rgba(0,0,0,0.14) 38%, #000 68%);
     mask-composite: intersect;
-  }
-  /* the drifting dot grid stays on the text side only */
-  .lp-dotfield {
-    -webkit-mask-image: linear-gradient(90deg, #000 30%, transparent 52%);
-    mask-image: linear-gradient(90deg, #000 30%, transparent 52%);
   }
 }
