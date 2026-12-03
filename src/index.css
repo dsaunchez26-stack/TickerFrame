@@ -8,7 +8,7 @@
   :root {
     /* Page #090b0a, surfaces #0d100e / #101411, separators #292e2b */
     --background: 150 10% 3.9%;
-    --foreground: 140 5% 89.2%;
+    --foreground: 140 6% 93%;
 
     --card: 140 10% 5.7%;
     --card-foreground: 140 5% 89.2%;
@@ -24,8 +24,8 @@
     --secondary-foreground: 140 5% 89.2%;
 
     --muted: 135 11% 7.1%;
-    --muted-foreground: 140 3% 58.8%;
-    --faint: 146 3% 42.2%;
+    --muted-foreground: 140 4% 71%;
+    --faint: 144 3% 55%;
 
     --accent: 144 11% 9.2%;
     --accent-foreground: 140 5% 89.2%;
@@ -90,8 +90,8 @@
     --secondary-foreground: 150 14% 12%;
 
     --muted: 140 8% 94%;
-    --muted-foreground: 140 5% 36%;
-    --faint: 140 4% 52%;
+    --muted-foreground: 140 6% 26%;
+    --faint: 140 5% 40%;
 
     --accent: 140 10% 91%;
     --accent-foreground: 150 14% 8%;
@@ -176,11 +176,11 @@
     inset: 0 0 auto 0;
     height: 72vh;
     pointer-events: none;
-    opacity: 0.55;
-    mask-image: linear-gradient(to bottom, #000 0%, transparent 92%);
-    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 92%);
+    opacity: 0.45;
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
+    -webkit-mask-image: linear-gradient(to bottom, #000 0%, transparent 70%);
   }
-  :root.light .app-wash { opacity: 0.42; }
+  :root.light .app-wash { opacity: 0.36; }
   /* Extremely low-opacity grain (about 2.5%), behind everything. */
   .app-shell::after {
     position: fixed;
@@ -209,10 +209,10 @@
   }
 
   .data-table {
-    @apply w-full text-xs;
+    @apply w-full text-[13px];
   }
   :where(.data-table thead th) {
-    @apply whitespace-nowrap border-b border-border px-3 py-1.5 text-left text-[10px] font-medium uppercase tracking-wide text-muted-foreground;
+    @apply whitespace-nowrap border-b border-border px-3 py-1.5 text-left text-[10px] font-semibold uppercase tracking-wide text-muted-foreground;
   }
   :where(.data-table tbody td) {
     @apply px-3 py-1.5;
@@ -322,3 +322,9 @@
 .chg { display: inline-flex; align-items: center; gap: 2px; border-radius: 4px; padding: 1px 6px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .chg-up { color: hsl(var(--signal-buy)); background: hsl(var(--signal-buy) / 0.12); }
 .chg-down { color: hsl(var(--signal-sell)); background: hsl(var(--signal-sell) / 0.12); }
+
+/* App pages: headings and descriptive copy sit over the dot background, so give them a soft page-colour halo and a firmer weight. */
+.app-shell main h1, .app-shell main h2, .app-shell main h3 { text-shadow: 0 0 12px hsl(var(--background)), 0 0 24px hsl(var(--background)); }
+.app-shell main p { text-shadow: 0 0 10px hsl(var(--background)); }
+.app-shell main h1 { font-weight: 700; letter-spacing: -0.02em; }
+.app-shell main h2, .app-shell main h3 { font-weight: 650; }
