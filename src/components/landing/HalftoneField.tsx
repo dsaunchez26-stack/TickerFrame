@@ -54,12 +54,10 @@ export const HalftoneField = ({ className, spacing = 9 }: Props) => {
       const o = off.getContext('2d', { willReadFrequently: true });
       if (!o) return;
       const cw = cols * gap, ch = rows * gap;
-      // Wide screens: the photo fills the right-hand panel (cover fit, centred). Small screens: a band under the
-      // text, fitted to the width and pinned to the bottom edge.
-      const panel = window.matchMedia('(min-width: 1024px)').matches;
-      const s = panel ? Math.max(cw / img.naturalWidth, ch / img.naturalHeight) : cw / img.naturalWidth;
+      // Fitted to the width and pinned to the bottom edge, so the building sits low and the space above stays clear.
+      const s = cw / img.naturalWidth;
       const dw = img.naturalWidth * s, dh = img.naturalHeight * s;
-      const dx = (cw - dw) / 2, dy = panel ? (ch - dh) / 2 : ch - dh;
+      const dx = (cw - dw) / 2, dy = ch - dh;
       o.fillStyle = '#000';
       o.fillRect(0, 0, cols, rows);
       o.drawImage(img, dx / gap, dy / gap, dw / gap, dh / gap);
